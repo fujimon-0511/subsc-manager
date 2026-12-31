@@ -49,7 +49,8 @@ function parseSubscription(raw: unknown): Subscription | null {
     optional(s.usage, (v) => (USAGES as readonly unknown[]).includes(v)) &&
     optional(s.cancel_url, (v) => typeof v === 'string' && /^https?:\/\/\S+$/.test(v)) &&
     optional(s.memo, (v) => isText(v, 500)) &&
-    (s.status === 'active' || s.status === 'cancelled');
+    (s.status === 'active' || s.status === 'cancelled') &&
+    optional((s as Subscription & { cancelled_on?: unknown }).cancelled_on, isValidDate);
   if (!ok) return null;
   // 支払日と日付の食い違いは、月末だけ許す
   const [y, m, d] = s.base_date.split('-').map(Number);
@@ -59,7 +60,7 @@ function parseSubscription(raw: unknown): Subscription | null {
     cycle_count: s.cycle_count, base_date: s.base_date, anchor_day: s.anchor_day, category: s.category,
     payment_method: s.payment_method ?? null, trial_end: s.trial_end ?? null,
     satisfaction: s.satisfaction ?? null, usage: s.usage ?? null, cancel_url: s.cancel_url ?? null,
-    memo: s.memo ?? null, status: s.status,
+    memo: s.memo ?? null, status: s.status, cancelled_on: s.status === 'active' ? null : ((s as Subscription & { cancelled_on?: string | null }).cancelled_on ?? null),
   };
 }
 

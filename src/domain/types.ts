@@ -22,6 +22,7 @@ export type Subscription = {
   cancel_url: string | null;
   memo: string | null;
   status: 'active' | 'cancelled';
+  cancelled_on: string | null;
 };
 
 export type Settings = {
