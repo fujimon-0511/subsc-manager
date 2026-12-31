@@ -10,3 +10,5 @@
 .cancel-action{min-height:46px;padding:10px 16px;border:1px solid #b6cec2;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:700}
 .notice{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
 .notice .text-button{margin-left:auto}
+
+.calendar-badge{font-weight:700}.calendar-badge.unsaved{color:var(--muted)}.calendar-badge.saved{color:var(--accent)}.calendar-badge.stale{color:var(--danger)}.calendar-status{display:flex;flex-direction:column;gap:7px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;line-height:1.5}.calendar-status span{color:var(--muted)}.calendar-manual{display:flex;flex-wrap:wrap;gap:8px}.calendar-manual button{min-height:42px;padding:8px 12px}

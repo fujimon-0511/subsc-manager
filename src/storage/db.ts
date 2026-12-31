@@ -30,7 +30,7 @@ export async function loadAll(): Promise<{ subscriptions: Subscription[]; settin
     const [subscriptions, row] = await Promise.all([new Promise<Subscription[]>((res, rej) => { a.onsuccess = () => res(a.result); a.onerror = () => rej(a.error); }), new Promise<{key:string;value:AppSettings}|undefined>((res, rej) => { b.onsuccess = () => res(b.result); b.onerror = () => rej(b.error); })]);
     await completion;
     const stored: Partial<AppSettings> = row?.value ?? {};
-    return { subscriptions, settings: { ...defaultSettings, ...stored, rate_mode: stored.rate_mode === 'manual' ? 'manual' : 'auto', rate_date: stored.rate_date ?? null, rate_checked_on: stored.rate_checked_on ?? null } };
+    return { subscriptions: subscriptions.map((item) => ({ ...item, calendar_saved: item.calendar_saved ?? null })), settings: { ...defaultSettings, ...stored, rate_mode: stored.rate_mode === 'manual' ? 'manual' : 'auto', rate_date: stored.rate_date ?? null, rate_checked_on: stored.rate_checked_on ?? null } };
   } finally { db.close(); }
 }
 export async function replaceAll(subscriptions: Subscription[], settings: AppSettings): Promise<void> {

@@ -25,6 +25,15 @@ function url(title: string, date: string, details: string, recur?: string): stri
 export function renewalUrl(s: Subscription, today = toISO(new Date())): string { return url(`${s.name} ${formatPrice(s.amount_minor, s.currency)}`, nextRenewal(s, today), `サブスク管理: ${cycleLabel(s)}の更新予定。Google カレンダーで保存してください。`, rule(s)); }
 export function trialUrl(s: Subscription): string | null { return s.trial_end ? url(`${s.name} 無料体験終了`, s.trial_end, '無料体験の終了日です。Google カレンダーで保存してください。') : null; }
 export function recurrenceRule(s: Subscription): string { return rule(s); }
+
+/** Values that determine the renewal event title, date and RRULE. */
+export function calendarEventKey(s: Subscription): string {
+  return JSON.stringify([s.name, s.amount_minor, s.currency, s.cycle_unit, s.cycle_count, s.base_date, s.anchor_day, rule(s)]);
+}
+export function calendarStatus(s: Subscription): 'unsaved' | 'saved' | 'stale' {
+  if (!s.calendar_saved) return 'unsaved';
+  return s.calendar_saved.key === calendarEventKey(s) ? 'saved' : 'stale';
+}
 export function recurrenceMatchesDomain(s: Subscription, years = 5): boolean {
   const end = `${Number(s.base_date.slice(0,4)) + years}-12-31`;
   const domain = renewalsWithin(s, s.base_date, end);

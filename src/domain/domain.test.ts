@@ -191,3 +191,13 @@ test('解約日はバックアップに保持し、契約中は null に正規�
   broken.subscriptions[0].cancelled_on = '2027-02-30';
   assert.equal(parseBackup(JSON.stringify(broken)).ok, false);
 });
+
+
+test('古いバックアップは calendar_saved を null として読み込む', () => {
+  const settings = { usd_rate_x100: null, notify_days: 3 };
+  const old = { ...sample() } as Record<string, unknown>;
+  delete old.calendar_saved;
+  const parsed = parseBackup(JSON.stringify({ app: 'subsc-manager', version: 1, settings, subscriptions: [old] }));
+  assert.equal(parsed.ok, true);
+  if (parsed.ok) assert.equal(parsed.data.subscriptions[0].calendar_saved, null);
+});
