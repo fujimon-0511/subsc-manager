@@ -2,8 +2,8 @@ import type { Subscription } from '../domain/types.ts';
 
 const DB = 'subsc-manager';
 const VERSION = 1;
-export type AppSettings = { usd_rate_x100: number | null; last_backup: string | null; calendar_opened: Record<string, string> };
-export const defaultSettings: AppSettings = { usd_rate_x100: null, last_backup: null, calendar_opened: {} };
+export type AppSettings = { usd_rate_x100: number | null; rate_mode: 'auto' | 'manual'; rate_date: string | null; rate_checked_on: string | null; last_backup: string | null; calendar_opened: Record<string, string> };
+export const defaultSettings: AppSettings = { usd_rate_x100: null, rate_mode: 'auto', rate_date: null, rate_checked_on: null, last_backup: null, calendar_opened: {} };
 
 function openDb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -28,7 +28,9 @@ export async function loadAll(): Promise<{ subscriptions: Subscription[]; settin
     const a = tx.objectStore('subscriptions').getAll();
     const b = tx.objectStore('settings').get('app');
     const [subscriptions, row] = await Promise.all([new Promise<Subscription[]>((res, rej) => { a.onsuccess = () => res(a.result); a.onerror = () => rej(a.error); }), new Promise<{key:string;value:AppSettings}|undefined>((res, rej) => { b.onsuccess = () => res(b.result); b.onerror = () => rej(b.error); })]);
-    await completion; return { subscriptions, settings: { ...defaultSettings, ...(row?.value ?? {}) } };
+    await completion;
+    const stored: Partial<AppSettings> = row?.value ?? {};
+    return { subscriptions, settings: { ...defaultSettings, ...stored, rate_mode: stored.rate_mode === 'manual' ? 'manual' : 'auto', rate_date: stored.rate_date ?? null, rate_checked_on: stored.rate_checked_on ?? null } };
   } finally { db.close(); }
 }
 export async function replaceAll(subscriptions: Subscription[], settings: AppSettings): Promise<void> {
