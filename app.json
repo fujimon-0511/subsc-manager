@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "subsc-manager",
+    "slug": "subsc-manager",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "io.github.fujimon0511.subscmanager",
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDisplayName": "サブスク管理"
+      }
+    },
+    "plugins": [
+      "expo-sqlite",
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "サブスクの更新日を予定に書き込み、変更・削除するために、カレンダーを使います。",
+          "remindersPermission": false
+        }
+      ]
+    ]
+  }
+}

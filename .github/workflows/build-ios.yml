@@ -1,0 +1,48 @@
+name: build-ios
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: xcodebuild -version
+      - run: npx expo prebuild --platform ios
+      - name: Build (unsigned)
+        run: |
+          set -o pipefail
+          workspace=$(ls -d ios/*.xcworkspace)
+          scheme=$(basename "$workspace" .xcworkspace)
+          xcodebuild -workspace "$workspace" -scheme "$scheme" -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 200
+      - name: Package IPA
+        run: |
+          mkdir -p out/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/*.app out/Payload/
+          test -s out/Payload/*.app/main.jsbundle
+          (cd out && zip -qry subsc-manager-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v7
+        with:
+          name: subsc-manager-ipa
+          path: out/subsc-manager-unsigned.ipa
+          if-no-files-found: error
