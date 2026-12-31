@@ -21,7 +21,8 @@
           "calendarPermission": "サブスクの更新日を予定に書き込み、変更・削除するために、カレンダーを使います。",
           "remindersPermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ]
   }
 }
