@@ -23,6 +23,7 @@ export type Subscription = {
   memo: string | null;
   status: 'active' | 'cancelled';
   cancelled_on: string | null;
+  calendar_saved: { on: string; key: string } | null;
 };
 
 export type Settings = {

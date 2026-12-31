@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { recurrenceMatchesDomain, recurrenceRule, renewalUrl, trialUrl } from './link.ts';
+import { calendarEventKey, calendarStatus, recurrenceMatchesDomain, recurrenceRule, renewalUrl, trialUrl } from './link.ts';
 import { sample } from '../domain/sample.ts';
 
 test('Google Calendar の繰り返しが domain の更新日と5年間一致する', () => {
@@ -28,4 +28,15 @@ test('登録リンクは単発体験と繰り返し更新を作り、金額を�
   const trial = new URL(trialUrl(item)!);
   assert.equal(trial.searchParams.get('text'), 'Netflix 無料体験終了');
   assert.equal(trial.searchParams.has('recur'), false);
+});
+
+
+test('calendar key equality, changes and three state classification', () => {
+  const item = sample();
+  const saved = { ...item, calendar_saved: { on: '2027-01-01', key: calendarEventKey(item) } };
+  assert.equal(calendarStatus(item), 'unsaved');
+  assert.equal(calendarStatus(saved), 'saved');
+  assert.equal(calendarStatus({ ...saved, amount_minor: item.amount_minor + 1 }), 'stale');
+  assert.equal(calendarEventKey(item), calendarEventKey({ ...item }));
+  assert.notEqual(calendarEventKey(item), calendarEventKey({ ...item, anchor_day: 16 }));
 });
