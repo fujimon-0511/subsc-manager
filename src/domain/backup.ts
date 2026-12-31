@@ -1,7 +1,7 @@
 import { isValidDate, lastDay, toISO } from './date.ts';
 import { CATEGORIES, USAGES, type Settings, type Subscription } from './types.ts';
 
-export type BackupSettings = Pick<Settings, 'usd_rate_x100' | 'notify_days'>;
+export type BackupSettings = { usd_rate_x100: number | null; notify_days: number };
 export type Backup = { settings: BackupSettings; subscriptions: Subscription[] };
 
 export const backupFileName = (now: Date) => `subsc-backup-${toISO(now)}.json`;
@@ -18,7 +18,7 @@ export function makeBackup(subs: Subscription[], settings: BackupSettings, now: 
       version: 1,
       exportedAt,
       settings: { usd_rate_x100: settings.usd_rate_x100, notify_days: settings.notify_days },
-      subscriptions: subs.map(({ calendar_state: _, ...rest }) => rest),
+      subscriptions: subs,
     },
     null,
     2
@@ -59,7 +59,7 @@ function parseSubscription(raw: unknown): Subscription | null {
     cycle_count: s.cycle_count, base_date: s.base_date, anchor_day: s.anchor_day, category: s.category,
     payment_method: s.payment_method ?? null, trial_end: s.trial_end ?? null,
     satisfaction: s.satisfaction ?? null, usage: s.usage ?? null, cancel_url: s.cancel_url ?? null,
-    memo: s.memo ?? null, status: s.status, calendar_state: 'off',
+    memo: s.memo ?? null, status: s.status,
   };
 }
 

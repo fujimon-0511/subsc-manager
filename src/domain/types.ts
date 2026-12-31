@@ -3,7 +3,6 @@ export const USAGES = ['毎日', '週に数回', '月に数回', 'ほとんど�
 
 export type Currency = 'JPY' | 'USD';
 export type CycleUnit = 'week' | 'month' | 'year';
-export type CalendarState = 'off' | 'synced' | 'pending';
 
 /** 日付は '2027-01-31' の形の文字列 */
 export type Subscription = {
@@ -23,11 +22,8 @@ export type Subscription = {
   cancel_url: string | null;
   memo: string | null;
   status: 'active' | 'cancelled';
-  calendar_state: CalendarState;
 };
 
 export type Settings = {
   usd_rate_x100: number | null;
-  calendar_id: string | null;
-  notify_days: number;
 };
