@@ -170,3 +170,24 @@ test('バックアップは往復でき、壊れていれば全体を拒否す�
   ];
   for (const b of broken) assert.equal(parseBackup(b).ok, false, b.slice(0, 60));
 });
+
+test('古いバックアップは cancelled_on なしでも読み込める', () => {
+  const old = JSON.parse(makeBackup([sample({ status: 'cancelled' })], { usd_rate_x100: null, notify_days: 3 }, new Date(2027, 0, 1)));
+  delete old.subscriptions[0].cancelled_on;
+  const parsed = parseBackup(JSON.stringify(old));
+  assert.ok(parsed.ok);
+  assert.equal(parsed.data.subscriptions[0].cancelled_on, null);
+});
+
+test('解約日はバックアップに保持し、契約中は null に正規化する', () => {
+  const subs = [
+    sample({ status: 'cancelled', cancelled_on: '2027-01-20' }),
+    sample({ id: 'b', cancelled_on: '2027-01-20' }),
+  ];
+  const parsed = parseBackup(makeBackup(subs, { usd_rate_x100: null, notify_days: 3 }, new Date(2027, 0, 1)));
+  assert.ok(parsed.ok);
+  assert.deepEqual(parsed.data.subscriptions.map((s) => s.cancelled_on), ['2027-01-20', null]);
+  const broken = JSON.parse(makeBackup(subs, { usd_rate_x100: null, notify_days: 3 }, new Date(2027, 0, 1)));
+  broken.subscriptions[0].cancelled_on = '2027-02-30';
+  assert.equal(parseBackup(JSON.stringify(broken)).ok, false);
+});

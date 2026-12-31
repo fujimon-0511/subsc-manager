@@ -20,7 +20,7 @@ export type Form = {
   memo: string;
 };
 
-export type FormValue = Omit<Subscription, 'id' | 'status' | 'calendar_state'>;
+export type FormValue = Omit<Subscription, 'id' | 'status' | 'cancelled_on' | 'calendar_state'>;
 export type Errors = Partial<Record<keyof Form, string>>;
 
 export const emptyForm = (): Form => ({
