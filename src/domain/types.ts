@@ -27,4 +27,7 @@ export type Subscription = {
 
 export type Settings = {
   usd_rate_x100: number | null;
+  rate_mode: 'auto' | 'manual';
+  rate_date: string | null;
+  rate_checked_on: string | null;
 };

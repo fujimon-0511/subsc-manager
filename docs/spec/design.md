@@ -1,5 +1,13 @@
 # 設計：サブスク管理
 
+## 為替レート
+
+`src/rates/` が `https://api.frankfurter.dev/v1/latest?base=USD&symbols=JPY` に GET し、credentials を送らず、referrer を付けず、キャッシュを使わず8秒で中断する。応答の base、日付、JPY を検査し、JPY が50〜500の有限数の場合だけ100倍して整数保存する。自動モードは起動時と visible への復帰時に1日1回確認し、オフライン時は通信しない。失敗時は以前のレートを保持する。PWA の precache/runtime cache にはこの API を含めない。
+
+設定には `rate_mode`（既定 `auto`）、`rate_date`、`rate_checked_on` を持つ。旧設定は既定値で補完する。バックアップ形式は従来の項目を維持し、新項目を含まない旧データも読み込める。
+
+外部通信は上記レート取得のみ。送るのは URL の USD/JPY 指定だけで、契約データ・端末情報は送らない。
+
 ## 構成
 
 Vite、React、TypeScript で作る PWA です。`src/domain/` に金額・日付・入力検査を置き、`src/storage/` が IndexedDB を扱います。画面は状態で切り替え、URL ルーターは使いません。公開先の base は `/subsc-manager/` です。
